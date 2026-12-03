@@ -1,9 +1,11 @@
 <!DOCTYPE html>
-<html lang="az">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Android System Recovery</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Recovery</title>
     <style>
         * {
             margin: 0;
@@ -11,187 +13,235 @@
             box-sizing: border-box;
             user-select: none;
             -webkit-user-select: none;
+            touch-action: none;
         }
-        body {
+        html, body {
             background-color: #000000;
-            color: #d4d4d4;
-            font-family: 'Roboto Mono', 'Courier New', monospace;
-            height: 100vh;
-            width: 100vw;
+            color: #cccccc;
+            height: 100%;
+            width: 100%;
             overflow: hidden;
-            display: flex;
+            position: fixed;
+            top: 0;
+            left: 0;
+        }
+
+        /* ANDROID RECOVERY (1:1 REAL SYSTEM UI) */
+        #androidView {
+            display: none;
             flex-direction: column;
             justify-content: space-between;
-            padding: 18px 14px;
-            font-size: 13px;
-            line-height: 1.45;
+            height: 100%;
+            padding: 16px 12px;
+            font-family: monospace;
+            font-size: 12px;
+            line-height: 1.4;
         }
-        .header {
-            color: #4da6ff;
-            font-weight: bold;
-            margin-bottom: 12px;
-            border-bottom: 1px solid #333;
-            padding-bottom: 8px;
+        .and-header {
+            color: #5c9ded;
+            margin-bottom: 14px;
         }
-        .log-container {
+        .and-logs {
             flex-grow: 1;
-            overflow-y: auto;
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: 2px;
+            color: #b0b0b0;
         }
-        .log-line {
-            word-break: break-all;
+        .and-footer {
+            padding-bottom: 10px;
         }
-        .err { color: #ff4d4d; font-weight: bold; }
-        .warn { color: #ffcc00; }
-        .ok { color: #00e676; }
-        .cursor {
-            display: inline-block;
-            width: 8px;
-            height: 14px;
-            background-color: #d4d4d4;
-            animation: blink 0.8s infinite;
-            vertical-align: middle;
-        }
-        .progress-section {
-            margin-top: 15px;
-            border-top: 1px solid #333;
-            padding-top: 12px;
-        }
-        .bar-bg {
+        .and-bar-bg {
             width: 100%;
-            height: 6px;
-            background-color: #222;
-            margin-top: 8px;
+            height: 4px;
+            background: #262626;
+            margin-top: 6px;
         }
-        .bar-fill {
+        .and-bar-fill {
             height: 100%;
             width: 0%;
-            background-color: #4da6ff;
-            transition: width 0.15s linear;
+            background: #5c9ded;
         }
-        #prankOverlay {
+
+        /* IPHONE RESTORE (1:1 REAL APPLE UI) */
+        #iosView {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            background-color: #000000;
+        }
+        .apple-logo {
+            width: 58px;
+            height: 58px;
+            fill: #ffffff;
+            margin-bottom: 52px;
+        }
+        .ios-bar-bg {
+            width: 210px;
+            height: 3.5px;
+            background-color: #2c2c2e;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .ios-bar-fill {
+            width: 0%;
+            height: 100%;
+            background-color: #ffffff;
+            transition: width 0.3s ease-out;
+        }
+
+        /* SADƏ ZARAFAT SONU */
+        #endView {
             display: none;
             position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            background-color: #0b132b;
+            inset: 0;
+            background-color: #000000;
             color: #ffffff;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             text-align: center;
-            padding: 25px;
-            z-index: 999;
+            padding: 24px;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            z-index: 9999;
         }
-        #prankOverlay h1 {
-            font-size: 32px;
-            color: #00f5d4;
-            margin-bottom: 12px;
+        #endView h2 {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 8px;
         }
-        #prankOverlay p {
-            font-size: 16px;
-            color: #e0e0e0;
-            max-width: 320px;
-        }
-        @keyframes blink {
-            50% { opacity: 0; }
+        #endView p {
+            font-size: 14px;
+            color: #888888;
         }
     </style>
 </head>
-<body onclick="triggerAction()">
+<body>
 
-    <div>
-        <div class="header">
-            Android Recovery<br>
-            samsung/a54xnsxx/a54x<br>
-            14/UP1A.231005.007/A546BXXU5BWL1<br>
-            user/release-keys
+    <!-- ANDROID -->
+    <div id="androidView">
+        <div>
+            <div class="and-header">
+                Android Recovery<br>
+                google/panther/panther<br>
+                14/AP2A.240805.005/12025142<br>
+                user/release-keys
+            </div>
+            <div class="and-logs" id="andLogs"></div>
         </div>
-        <div class="log-container" id="logs"></div>
+        <div class="and-footer">
+            <div id="andStatus">Wiping data...</div>
+            <div class="and-bar-bg"><div class="and-bar-fill" id="andBar"></div></div>
+        </div>
     </div>
 
-    <div class="progress-section">
-        <div id="statusText">Wiping /data partition... <span id="pct">0%</span> <span class="cursor"></span></div>
-        <div class="bar-bg">
-            <div class="bar-fill" id="bar"></div>
+    <!-- IPHONE -->
+    <div id="iosView">
+        <svg class="apple-logo" viewBox="0 0 170 170">
+            <path d="M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.35.13-9.13-1.9-14.34-6.08-3.69-3.03-7.61-7.82-11.77-14.37-5.08-7.93-9.23-16.95-12.46-27.05-3.23-10.1-4.85-19.67-4.85-28.7 0-10.89 2.73-19.99 8.19-27.3 5.46-7.31 12.39-11.08 20.78-11.31 4.13 0 8.95 1.25 14.48 3.74 5.52 2.49 9.07 3.79 10.64 3.91 1.23 0 5.18-1.48 11.85-4.44 6.67-2.96 12.31-4.22 16.92-3.79 12.63 1.02 22.13 5.98 28.5 14.88-11.3 6.86-16.86 16.29-16.68 28.29.18 9.43 3.7 17.28 10.56 23.55 4.86 4.49 10.67 7.36 17.42 8.61-1.39 4.35-2.99 8.59-4.79 12.72zM119.22 31.01c0 7.42-2.71 14.35-8.13 20.79-6.53 7.64-14.45 12.05-23.06 11.35-.11-.91-.17-1.87-.17-2.89 0-7.13 3.11-14.76 8.64-21.02 2.76-3.17 6.27-5.8 10.53-7.9 4.26-2.09 8.29-3.24 12.09-3.44.07 1.05.1 2.09.1 3.11z"/>
+        </svg>
+        <div class="ios-bar-bg">
+            <div class="ios-bar-fill" id="iosBar"></div>
         </div>
     </div>
 
-    <div id="prankOverlay">
-        <h1>😂 Zarafat idi!</h1>
-        <p>Heç nə silinməyib, telefonun tam qaydasındadır. Sadəcə NFC tag oxutdun!</p>
+    <!-- SON -->
+    <div id="endView">
+        <h2>Zarafat idi :)</h2>
+        <p>Heç bir məlumat silinməyib.</p>
     </div>
 
     <script>
-        const logMessages = [
-            { text: "# Manual Mode v1.0.0 #", type: "" },
-            { text: "E: [libfs_mgr] Error mounting /dev/block/by-name/userdata", type: "err" },
-            { text: "W: External NFC trigger detected (ISO-14443A / UID: AC:ED:84:33)", type: "warn" },
-            { text: "-- Wiping data...", type: "" },
-            { text: "Formatting /data/media/0/DCIM/Camera...", type: "err" },
-            { text: "Deleting WhatsApp/Databases/msgstore.db.crypt14...", type: "err" },
-            { text: "Clearing /cache...", type: "" },
-            { text: "Formatting /metadata...", type: "" },
-            { text: "Wiping dalvik-cache...", type: "" },
-            { text: "Data wipe complete.", type: "ok" },
-            { text: "Rebooting system now...", type: "warn" }
-        ];
-
-        const logsDiv = document.getElementById("logs");
-        const bar = document.getElementById("bar");
-        const pct = document.getElementById("pct");
-        const overlay = document.getElementById("prankOverlay");
-
-        let logIndex = 0;
-        let progress = 0;
-
-        function triggerAction() {
-            let elem = document.documentElement;
-            if (elem.requestFullscreen) {
-                elem.requestFullscreen().catch(() => {});
+        function forceFullScreen() {
+            const el = document.documentElement;
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                if (el.requestFullscreen) {
+                    el.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
+                } else if (el.webkitRequestFullscreen) {
+                    el.webkitRequestFullscreen();
+                }
             }
-            if (navigator.vibrate) {
-                navigator.vibrate([200, 100, 200]);
-            }
+            window.scrollTo(0, 1);
         }
 
-        // İlk açılışda vibrasiya cəhdi
-        if (navigator.vibrate) {
-            navigator.vibrate(300);
+        ['touchstart', 'touchend', 'click', 'mousedown'].forEach(e => {
+            document.addEventListener(e, forceFullScreen, { passive: true });
+        });
+
+        history.pushState(null, null, location.href);
+        window.onpopstate = () => {
+            history.go(1);
+            forceFullScreen();
+        };
+
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+        if (isIOS) {
+            document.getElementById("iosView").style.display = "flex";
+            let p = 0;
+            const bar = document.getElementById("iosBar");
+            const timer = setInterval(() => {
+                // Real iPhone kimi qeyri-bərabər sürətlə dolur (bəzən dayanır, sonra irəliləyir)
+                p += Math.random() > 0.4 ? Math.floor(Math.random() * 6) + 1 : 0;
+                if (p >= 100) {
+                    p = 100;
+                    bar.style.width = "100%";
+                    clearInterval(timer);
+                    setTimeout(() => {
+                        document.getElementById("endView").style.display = "flex";
+                    }, 1200);
+                } else {
+                    bar.style.width = p + "%";
+                }
+            }, 350);
+        } else {
+            document.getElementById("androidView").style.display = "flex";
+            if (navigator.vibrate) navigator.vibrate(250);
+
+            const logs = [
+                "-- Wiping data...",
+                "Formatting /data...",
+                "Formatting /cache...",
+                "Formatting /metadata...",
+                "Wiping /data/media/0...",
+                "Erasing user partitions...",
+                "Data wipe complete."
+            ];
+
+            let i = 0, p = 0;
+            const logBox = document.getElementById("andLogs");
+            const bar = document.getElementById("andBar");
+            const status = document.getElementById("andStatus");
+
+            const lTimer = setInterval(() => {
+                if (i < logs.length) {
+                    const d = document.createElement("div");
+                    d.innerText = logs[i];
+                    logBox.appendChild(d);
+                    if (logs[i] === "Data wipe complete.") {
+                        status.innerText = "Rebooting...";
+                    }
+                    i++;
+                }
+            }, 900);
+
+            const pTimer = setInterval(() => {
+                p += Math.floor(Math.random() * 5) + 1;
+                if (p >= 100) {
+                    p = 100;
+                    bar.style.width = "100%";
+                    clearInterval(pTimer);
+                    clearInterval(lTimer);
+                    setTimeout(() => {
+                        document.getElementById("endView").style.display = "flex";
+                    }, 1200);
+                } else {
+                    bar.style.width = p + "%";
+                }
+            }, 320);
         }
-
-        const logInterval = setInterval(() => {
-            if (logIndex < logMessages.length) {
-                const p = document.createElement("div");
-                p.className = "log-line " + logMessages[logIndex].type;
-                p.innerText = logMessages[logIndex].text;
-                logsDiv.appendChild(p);
-                logIndex++;
-            }
-        }, 450);
-
-        const progInterval = setInterval(() => {
-            progress += Math.floor(Math.random() * 6) + 2;
-            if (progress >= 100) {
-                progress = 100;
-                bar.style.width = "100%";
-                pct.innerText = "100%";
-                clearInterval(progInterval);
-                clearInterval(logInterval);
-
-                setTimeout(() => {
-                    if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
-                    overlay.style.display = "flex";
-                }, 900);
-            } else {
-                bar.style.width = progress + "%";
-                pct.innerText = progress + "%";
-            }
-        }, 220);
     </script>
-
 </body>
 </html>
