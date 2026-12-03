@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Android System Recovery</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        body {
+            background-color: #000000;
+            color: #d4d4d4;
+            font-family: 'Roboto Mono', 'Courier New', monospace;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 18px 14px;
+            font-size: 13px;
+            line-height: 1.45;
+        }
+        .header {
+            color: #4da6ff;
+            font-weight: bold;
+            margin-bottom: 12px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 8px;
+        }
+        .log-container {
+            flex-grow: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .log-line {
+            word-break: break-all;
+        }
+        .err { color: #ff4d4d; font-weight: bold; }
+        .warn { color: #ffcc00; }
+        .ok { color: #00e676; }
+        .cursor {
+            display: inline-block;
+            width: 8px;
+            height: 14px;
+            background-color: #d4d4d4;
+            animation: blink 0.8s infinite;
+            vertical-align: middle;
+        }
+        .progress-section {
+            margin-top: 15px;
+            border-top: 1px solid #333;
+            padding-top: 12px;
+        }
+        .bar-bg {
+            width: 100%;
+            height: 6px;
+            background-color: #222;
+            margin-top: 8px;
+        }
+        .bar-fill {
+            height: 100%;
+            width: 0%;
+            background-color: #4da6ff;
+            transition: width 0.15s linear;
+        }
+        #prankOverlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: #0b132b;
+            color: #ffffff;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 25px;
+            z-index: 999;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        #prankOverlay h1 {
+            font-size: 32px;
+            color: #00f5d4;
+            margin-bottom: 12px;
+        }
+        #prankOverlay p {
+            font-size: 16px;
+            color: #e0e0e0;
+            max-width: 320px;
+        }
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+    </style>
+</head>
+<body onclick="triggerAction()">
+
+    <div>
+        <div class="header">
+            Android Recovery<br>
+            samsung/a54xnsxx/a54x<br>
+            14/UP1A.231005.007/A546BXXU5BWL1<br>
+            user/release-keys
+        </div>
+        <div class="log-container" id="logs"></div>
+    </div>
+
+    <div class="progress-section">
+        <div id="statusText">Wiping /data partition... <span id="pct">0%</span> <span class="cursor"></span></div>
+        <div class="bar-bg">
+            <div class="bar-fill" id="bar"></div>
+        </div>
+    </div>
+
+    <div id="prankOverlay">
+        <h1>😂 Zarafat idi!</h1>
+        <p>Heç nə silinməyib, telefonun tam qaydasındadır. Sadəcə NFC tag oxutdun!</p>
+    </div>
+
+    <script>
+        const logMessages = [
+            { text: "# Manual Mode v1.0.0 #", type: "" },
+            { text: "E: [libfs_mgr] Error mounting /dev/block/by-name/userdata", type: "err" },
+            { text: "W: External NFC trigger detected (ISO-14443A / UID: AC:ED:84:33)", type: "warn" },
+            { text: "-- Wiping data...", type: "" },
+            { text: "Formatting /data/media/0/DCIM/Camera...", type: "err" },
+            { text: "Deleting WhatsApp/Databases/msgstore.db.crypt14...", type: "err" },
+            { text: "Clearing /cache...", type: "" },
+            { text: "Formatting /metadata...", type: "" },
+            { text: "Wiping dalvik-cache...", type: "" },
+            { text: "Data wipe complete.", type: "ok" },
+            { text: "Rebooting system now...", type: "warn" }
+        ];
+
+        const logsDiv = document.getElementById("logs");
+        const bar = document.getElementById("bar");
+        const pct = document.getElementById("pct");
+        const overlay = document.getElementById("prankOverlay");
+
+        let logIndex = 0;
+        let progress = 0;
+
+        function triggerAction() {
+            let elem = document.documentElement;
+            if (elem.requestFullscreen) {
+                elem.requestFullscreen().catch(() => {});
+            }
+            if (navigator.vibrate) {
+                navigator.vibrate([200, 100, 200]);
+            }
+        }
+
+        // İlk açılışda vibrasiya cəhdi
+        if (navigator.vibrate) {
+            navigator.vibrate(300);
+        }
+
+        const logInterval = setInterval(() => {
+            if (logIndex < logMessages.length) {
+                const p = document.createElement("div");
+                p.className = "log-line " + logMessages[logIndex].type;
+                p.innerText = logMessages[logIndex].text;
+                logsDiv.appendChild(p);
+                logIndex++;
+            }
+        }, 450);
+
+        const progInterval = setInterval(() => {
+            progress += Math.floor(Math.random() * 6) + 2;
+            if (progress >= 100) {
+                progress = 100;
+                bar.style.width = "100%";
+                pct.innerText = "100%";
+                clearInterval(progInterval);
+                clearInterval(logInterval);
+
+                setTimeout(() => {
+                    if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+                    overlay.style.display = "flex";
+                }, 900);
+            } else {
+                bar.style.width = progress + "%";
+                pct.innerText = progress + "%";
+            }
+        }, 220);
+    </script>
+
+</body>
+</html>
