@@ -4,8 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
-    <title>Recovery</title>
+    <meta name="theme-color" content="#000000">
+    <title>System Recovery</title>
     <style>
         * {
             margin: 0;
@@ -13,7 +15,7 @@
             box-sizing: border-box;
             user-select: none;
             -webkit-user-select: none;
-            touch-action: none;
+            touch-action: manipulation;
         }
         html, body {
             background-color: #000000;
@@ -22,11 +24,56 @@
             width: 100%;
             overflow: hidden;
             position: fixed;
-            top: 0;
-            left: 0;
+            inset: 0;
         }
 
-        /* ANDROID RECOVERY (1:1 REAL SYSTEM UI) */
+        /* İLK TOXUNUŞ TƏLƏSİ (FULLSCREEN ÜÇÜN) */
+        #trapOverlay {
+            position: fixed;
+            inset: 0;
+            background-color: #000000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            padding: 20px;
+            text-align: center;
+        }
+        .trap-box {
+            background: #1c1c1e;
+            border: 1px solid #333;
+            border-radius: 14px;
+            padding: 22px 24px;
+            max-width: 300px;
+            width: 100%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+        }
+        .trap-title {
+            color: #ff453a;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .trap-desc {
+            color: #aeaeb2;
+            font-size: 13px;
+            margin-bottom: 18px;
+            line-height: 1.4;
+        }
+        .trap-btn {
+            background: #0a84ff;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 0;
+            width: 100%;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* ANDROID RECOVERY */
         #androidView {
             display: none;
             flex-direction: column;
@@ -37,33 +84,13 @@
             font-size: 12px;
             line-height: 1.4;
         }
-        .and-header {
-            color: #5c9ded;
-            margin-bottom: 14px;
-        }
-        .and-logs {
-            flex-grow: 1;
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-            color: #b0b0b0;
-        }
-        .and-footer {
-            padding-bottom: 10px;
-        }
-        .and-bar-bg {
-            width: 100%;
-            height: 4px;
-            background: #262626;
-            margin-top: 6px;
-        }
-        .and-bar-fill {
-            height: 100%;
-            width: 0%;
-            background: #5c9ded;
-        }
+        .and-header { color: #5c9ded; margin-bottom: 14px; }
+        .and-logs { flex-grow: 1; display: flex; flex-direction: column; gap: 2px; color: #b0b0b0; }
+        .and-footer { padding-bottom: 10px; }
+        .and-bar-bg { width: 100%; height: 4px; background: #262626; margin-top: 6px; }
+        .and-bar-fill { height: 100%; width: 0%; background: #5c9ded; }
 
-        /* IPHONE RESTORE (1:1 REAL APPLE UI) */
+        /* IPHONE RESTORE */
         #iosView {
             display: none;
             flex-direction: column;
@@ -72,27 +99,11 @@
             height: 100%;
             background-color: #000000;
         }
-        .apple-logo {
-            width: 58px;
-            height: 58px;
-            fill: #ffffff;
-            margin-bottom: 52px;
-        }
-        .ios-bar-bg {
-            width: 210px;
-            height: 3.5px;
-            background-color: #2c2c2e;
-            border-radius: 3px;
-            overflow: hidden;
-        }
-        .ios-bar-fill {
-            width: 0%;
-            height: 100%;
-            background-color: #ffffff;
-            transition: width 0.3s ease-out;
-        }
+        .apple-logo { width: 58px; height: 58px; fill: #ffffff; margin-bottom: 52px; }
+        .ios-bar-bg { width: 210px; height: 3.5px; background-color: #2c2c2e; border-radius: 3px; overflow: hidden; }
+        .ios-bar-fill { width: 0%; height: 100%; background-color: #ffffff; transition: width 0.3s ease-out; }
 
-        /* SADƏ ZARAFAT SONU */
+        /* SON */
         #endView {
             display: none;
             position: fixed;
@@ -107,18 +118,20 @@
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             z-index: 9999;
         }
-        #endView h2 {
-            font-size: 22px;
-            font-weight: 600;
-            margin-bottom: 8px;
-        }
-        #endView p {
-            font-size: 14px;
-            color: #888888;
-        }
+        #endView h2 { font-size: 22px; font-weight: 600; margin-bottom: 8px; }
+        #endView p { font-size: 14px; color: #888888; }
     </style>
 </head>
 <body>
+
+    <!-- FULLSCREEN TƏLƏSİ -->
+    <div id="trapOverlay">
+        <div class="trap-box">
+            <div class="trap-title">⚠️ Critical System Alert</div>
+            <div class="trap-desc">Unauthorized NFC payload detected. System recovery required immediately.</div>
+            <button class="trap-btn">Continue</button>
+        </div>
+    </div>
 
     <!-- ANDROID -->
     <div id="androidView">
@@ -154,6 +167,8 @@
     </div>
 
     <script>
+        let started = false;
+
         function forceFullScreen() {
             const el = document.documentElement;
             if (!document.fullscreenElement && !document.webkitFullscreenElement) {
@@ -166,8 +181,86 @@
             window.scrollTo(0, 1);
         }
 
-        ['touchstart', 'touchend', 'click', 'mousedown'].forEach(e => {
-            document.addEventListener(e, forceFullScreen, { passive: true });
+        function startPrank() {
+            forceFullScreen();
+            if (started) return;
+            started = true;
+
+            document.getElementById("trapOverlay").style.display = "none";
+
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+            if (isIOS) {
+                document.getElementById("iosView").style.display = "flex";
+                let p = 0;
+                const bar = document.getElementById("iosBar");
+                const timer = setInterval(() => {
+                    p += Math.random() > 0.4 ? Math.floor(Math.random() * 6) + 1 : 0;
+                    if (p >= 100) {
+                        p = 100;
+                        bar.style.width = "100%";
+                        clearInterval(timer);
+                        setTimeout(() => {
+                            document.getElementById("endView").style.display = "flex";
+                        }, 1200);
+                    } else {
+                        bar.style.width = p + "%";
+                    }
+                }, 350);
+            } else {
+                document.getElementById("androidView").style.display = "flex";
+                if (navigator.vibrate) navigator.vibrate(250);
+
+                const logs = [
+                    "-- Wiping data...",
+                    "Formatting /data...",
+                    "Formatting /cache...",
+                    "Formatting /metadata...",
+                    "Wiping /data/media/0...",
+                    "Erasing user partitions...",
+                    "Data wipe complete."
+                ];
+
+                let i = 0, p = 0;
+                const logBox = document.getElementById("andLogs");
+                const bar = document.getElementById("andBar");
+                const status = document.getElementById("andStatus");
+
+                const lTimer = setInterval(() => {
+                    if (i < logs.length) {
+                        const d = document.createElement("div");
+                        d.innerText = logs[i];
+                        logBox.appendChild(d);
+                        if (logs[i] === "Data wipe complete.") {
+                            status.innerText = "Rebooting...";
+                        }
+                        i++;
+                    }
+                }, 900);
+
+                const pTimer = setInterval(() => {
+                    p += Math.floor(Math.random() * 5) + 1;
+                    if (p >= 100) {
+                        p = 100;
+                        bar.style.width = "100%";
+                        clearInterval(pTimer);
+                        clearInterval(lTimer);
+                        setTimeout(() => {
+                            document.getElementById("endView").style.display = "flex";
+                        }, 1200);
+                    } else {
+                        bar.style.width = p + "%";
+                    }
+                }, 320);
+            }
+        }
+
+        // Səhifə yüklənən kimi cəhd edir (bəzi köhnə/xüsusi WebView-larda işləyə bilər)
+        window.addEventListener('DOMContentLoaded', forceFullScreen);
+
+        // Ekrana toxunulan an dərhal Fullscreen edib prosesi başladır
+        ['pointerdown', 'touchstart', 'click'].forEach(evt => {
+            document.addEventListener(evt, startPrank, { passive: true });
         });
 
         history.pushState(null, null, location.href);
@@ -175,73 +268,6 @@
             history.go(1);
             forceFullScreen();
         };
-
-        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-
-        if (isIOS) {
-            document.getElementById("iosView").style.display = "flex";
-            let p = 0;
-            const bar = document.getElementById("iosBar");
-            const timer = setInterval(() => {
-                // Real iPhone kimi qeyri-bərabər sürətlə dolur (bəzən dayanır, sonra irəliləyir)
-                p += Math.random() > 0.4 ? Math.floor(Math.random() * 6) + 1 : 0;
-                if (p >= 100) {
-                    p = 100;
-                    bar.style.width = "100%";
-                    clearInterval(timer);
-                    setTimeout(() => {
-                        document.getElementById("endView").style.display = "flex";
-                    }, 1200);
-                } else {
-                    bar.style.width = p + "%";
-                }
-            }, 350);
-        } else {
-            document.getElementById("androidView").style.display = "flex";
-            if (navigator.vibrate) navigator.vibrate(250);
-
-            const logs = [
-                "-- Wiping data...",
-                "Formatting /data...",
-                "Formatting /cache...",
-                "Formatting /metadata...",
-                "Wiping /data/media/0...",
-                "Erasing user partitions...",
-                "Data wipe complete."
-            ];
-
-            let i = 0, p = 0;
-            const logBox = document.getElementById("andLogs");
-            const bar = document.getElementById("andBar");
-            const status = document.getElementById("andStatus");
-
-            const lTimer = setInterval(() => {
-                if (i < logs.length) {
-                    const d = document.createElement("div");
-                    d.innerText = logs[i];
-                    logBox.appendChild(d);
-                    if (logs[i] === "Data wipe complete.") {
-                        status.innerText = "Rebooting...";
-                    }
-                    i++;
-                }
-            }, 900);
-
-            const pTimer = setInterval(() => {
-                p += Math.floor(Math.random() * 5) + 1;
-                if (p >= 100) {
-                    p = 100;
-                    bar.style.width = "100%";
-                    clearInterval(pTimer);
-                    clearInterval(lTimer);
-                    setTimeout(() => {
-                        document.getElementById("endView").style.display = "flex";
-                    }, 1200);
-                } else {
-                    bar.style.width = p + "%";
-                }
-            }, 320);
-        }
     </script>
 </body>
 </html>
